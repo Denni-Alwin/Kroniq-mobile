@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Kroniq",
+    "slug": "kroniq-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#16181E",
+    "scheme": "kroniq",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.shipfactory.kroniq",
+      "icon": "./assets/icon.png"
+    },
+    "android": {
+      "package": "com.shipfactory.kroniq",
+      "icon": "./assets/icon.png",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#16181E"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-asset",
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
