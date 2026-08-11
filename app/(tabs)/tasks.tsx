@@ -12,7 +12,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { AppIcon } from '@/components/AppIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants';
 import { useAuth } from '@/context/AuthContext';
@@ -150,7 +150,7 @@ function TaskCard({ task, idx, onToggle, onDelete }: TaskCardProps) {
           onPress={() => onToggle(task.id)}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
-          <Ionicons
+          <AppIcon
             name={segKey === 'done' ? 'checkmark-circle' : 'ellipse-outline'}
             size={20}
             color={segKey === 'done' ? Colors.green : Colors.text3}
@@ -255,7 +255,7 @@ export default function TasksScreen() {
           <Text style={styles.headerSub}>Plan &amp; track daily work</Text>
         </View>
         <TouchableOpacity style={styles.addBtn} onPress={() => { setModalVisible(true); setCreateError(''); }} activeOpacity={0.8}>
-          <Ionicons name="add" size={20} color="#FFFFFF" />
+          <AppIcon name="add" size={20} color="#FFFFFF" />
         </TouchableOpacity>
       </View>
 
@@ -298,7 +298,7 @@ export default function TasksScreen() {
           contentContainerStyle={styles.listContent}
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Ionicons name="checkmark-circle-outline" size={44} color={Colors.text3} />
+              <AppIcon name="checkmark-circle-outline" size={44} color={Colors.text3} />
               <Text style={styles.emptyTitle}>No {SEG_TABS.find(t => t.key === segTab)?.label.toLowerCase()} tasks</Text>
               <Text style={styles.emptySub}>Tap + to add a task, or tell the assistant about your work.</Text>
             </View>
@@ -322,7 +322,7 @@ export default function TasksScreen() {
               style={styles.fieldInput}
               value={newTitle}
               onChangeText={setNewTitle}
-              placeholder="Task title…"
+              placeholder="e.g. Purchase Order: 5kg Dark Chocolate"
               placeholderTextColor={Colors.text3}
               autoFocus
             />

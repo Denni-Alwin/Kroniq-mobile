@@ -11,7 +11,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { AppIcon } from '@/components/AppIcon';
 import { Colors } from '@/constants';
 import { useAuth } from '@/context/AuthContext';
 import { apiPost, setApiServerUrl } from '@/lib/api';
@@ -29,7 +29,7 @@ export default function LoginScreen() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [serverUrl, setServerUrl] = useState('http://localhost:5000');
+  const [serverUrl, setServerUrl] = useState('http://localhost:8080');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -133,7 +133,7 @@ export default function LoginScreen() {
                 onPress={() => setShowPassword(!showPassword)}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               >
-                <Ionicons
+                <AppIcon
                   name={showPassword ? 'eye-off' : 'eye'}
                   size={20}
                   color={Colors.text3}
@@ -150,7 +150,7 @@ export default function LoginScreen() {
               onChangeText={setServerUrl}
               autoCapitalize="none"
               autoCorrect={false}
-              placeholder="http://192.168.1.x:5000"
+              placeholder="http://192.168.1.x:8080"
               placeholderTextColor={Colors.text3}
               keyboardType="url"
               editable={!loading}
@@ -160,7 +160,7 @@ export default function LoginScreen() {
           {/* Error */}
           {error !== '' && (
             <View style={styles.errorBox}>
-              <Ionicons name="alert-circle" size={16} color={Colors.red} />
+              <AppIcon name="alert-circle" size={16} color={Colors.red} />
               <Text style={styles.errorText}>{error}</Text>
             </View>
           )}

@@ -14,7 +14,7 @@ import {
   ScrollView,
 } from 'react-native';
 
-import { Ionicons } from '@expo/vector-icons';
+import { AppIcon } from '@/components/AppIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants';
 import { useAuth } from '@/context/AuthContext';
@@ -67,7 +67,7 @@ function InventoryCard({
     <TouchableOpacity style={styles.card} activeOpacity={0.75} onPress={() => onAdjust(item)}>
       <View style={styles.cardLeft}>
         <View style={[styles.categoryDot, { backgroundColor: sc + '55' }]}>
-          <Ionicons name="cube-outline" size={18} color="#FFFFFF" />
+          <AppIcon name="cube-outline" size={18} color="#FFFFFF" />
         </View>
       </View>
       <View style={styles.cardBody}>
@@ -75,7 +75,7 @@ function InventoryCard({
         <Text style={styles.cardSku}>SKU: {item.sku} · {item.category}</Text>
         {item.location ? (
           <Text style={styles.cardLocation} numberOfLines={1}>
-            <Ionicons name="location-outline" size={11} /> {item.location}
+            <AppIcon name="location-outline" size={11} color={Colors.text3} /> {item.location}
           </Text>
         ) : null}
       </View>
@@ -97,6 +97,7 @@ export default function InventoryScreen() {
   const insets = useSafeAreaInsets();
 
   const [items, setItems] = useState<InventoryItem[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<FilterTab>('all');
@@ -123,8 +124,12 @@ export default function InventoryScreen() {
     if (!token) return;
     setError('');
     try {
-      const res = await apiGet('/api/inventory') as InventoryItem[];
-      setItems(Array.isArray(res) ? res : []);
+      const [invRes, catRes] = await Promise.all([
+        apiGet('/api/inventory') as Promise<InventoryItem[]>,
+        apiGet('/api/inventory/categories') as Promise<string[]>,
+      ]);
+      setItems(Array.isArray(invRes) ? invRes : []);
+      setCategories(Array.isArray(catRes) ? catRes : []);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Failed to load inventory');
     } finally {
@@ -137,13 +142,19 @@ export default function InventoryScreen() {
 
   const filtered = filter === 'all' ? items : items.filter(i => i.status === filter);
 
-  // Counts for filter badges
   const counts: Record<string, number> = {
     all: items.length,
     in_stock: items.filter(i => i.status === 'in_stock').length,
     low_stock: items.filter(i => i.status === 'low_stock').length,
     out_of_stock: items.filter(i => i.status === 'out_of_stock').length,
   };
+
+  function openAddModal() {
+    setNewName(''); setNewSku(''); setNewCategory('');
+    setNewStock(''); setNewUnit('pcs'); setNewLocation(''); setNewMinStock('5');
+    setSaveError('');
+    setAddVisible(true);
+  }
 
   async function handleAdd() {
     if (!newName.trim()) { setSaveError('Name is required'); return; }
@@ -160,8 +171,6 @@ export default function InventoryScreen() {
         min_stock: parseInt(newMinStock) || 5,
       });
       setAddVisible(false);
-      setNewName(''); setNewSku(''); setNewCategory('');
-      setNewStock(''); setNewUnit('pcs'); setNewLocation(''); setNewMinStock('5');
       load();
     } catch (e: unknown) {
       setSaveError(e instanceof Error ? e.message : 'Failed to add item');
@@ -181,7 +190,6 @@ export default function InventoryScreen() {
       setAdjustQty('');
       load();
     } catch {
-      // ignore — close anyway
       setAdjustItem(null);
     } finally {
       setAdjusting(false);
@@ -196,8 +204,8 @@ export default function InventoryScreen() {
           <Text style={styles.headerTitle}>Inventory</Text>
           <Text style={styles.headerSub}>{items.length} items tracked</Text>
         </View>
-        <TouchableOpacity style={styles.addBtn} onPress={() => setAddVisible(true)} activeOpacity={0.8}>
-          <Ionicons name="add" size={20} color="#FFFFFF" />
+        <TouchableOpacity style={styles.addBtn} onPress={openAddModal} activeOpacity={0.8}>
+          <AppIcon name="add" size={20} color="#FFFFFF" />
           <Text style={styles.addBtnText}>Add</Text>
         </TouchableOpacity>
       </View>
@@ -262,7 +270,7 @@ export default function InventoryScreen() {
           contentContainerStyle={styles.listContent}
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Ionicons name="cube-outline" size={44} color={Colors.text3} />
+              <AppIcon name="cube-outline" size={44} color={Colors.text3} />
               <Text style={styles.emptyTitle}>No items found</Text>
               <Text style={styles.emptySub}>Tap Add or tell the AI assistant to add inventory.</Text>
             </View>
@@ -314,27 +322,112 @@ export default function InventoryScreen() {
             )}
 
             <ScrollView showsVerticalScrollIndicator={false}>
-              {[
-                { label: 'Item Name *', value: newName, set: setNewName, placeholder: 'e.g. CCTV Camera' },
-                { label: 'SKU', value: newSku, set: setNewSku, placeholder: 'Auto-generated if blank' },
-                { label: 'Category', value: newCategory, set: setNewCategory, placeholder: 'e.g. Security, Network' },
-                { label: 'Initial Stock', value: newStock, set: setNewStock, placeholder: '0', keyboard: 'number-pad' as const },
-                { label: 'Unit', value: newUnit, set: setNewUnit, placeholder: 'pcs, kg, rolls…' },
-                { label: 'Min Stock Alert', value: newMinStock, set: setNewMinStock, placeholder: '5', keyboard: 'number-pad' as const },
-                { label: 'Location', value: newLocation, set: setNewLocation, placeholder: 'Warehouse, Shelf A1…' },
-              ].map(f => (
-                <View key={f.label} style={styles.fieldGroup}>
-                  <Text style={styles.fieldLabel}>{f.label}</Text>
-                  <TextInput
-                    style={styles.fieldInput}
-                    value={f.value}
-                    onChangeText={f.set}
-                    placeholder={f.placeholder}
-                    placeholderTextColor={Colors.text3}
-                    keyboardType={f.keyboard ?? 'default'}
-                  />
-                </View>
-              ))}
+              {/* Item Name */}
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>Item Name *</Text>
+                <TextInput
+                  style={styles.fieldInput}
+                  value={newName}
+                  onChangeText={setNewName}
+                  placeholder="e.g. Dark Chocolate 1kg"
+                  placeholderTextColor={Colors.text3}
+                />
+              </View>
+
+              {/* SKU */}
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>SKU</Text>
+                <TextInput
+                  style={styles.fieldInput}
+                  value={newSku}
+                  onChangeText={setNewSku}
+                  placeholder="Auto-generated if blank"
+                  placeholderTextColor={Colors.text3}
+                />
+              </View>
+
+              {/* Category — chips + free text */}
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>Category</Text>
+                {categories.length > 0 && (
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    style={styles.chipRow}
+                    contentContainerStyle={styles.chipContent}
+                  >
+                    {categories.map(cat => (
+                      <TouchableOpacity
+                        key={cat}
+                        style={[styles.chip, newCategory === cat && styles.chipActive]}
+                        onPress={() => setNewCategory(newCategory === cat ? '' : cat)}
+                        activeOpacity={0.7}
+                      >
+                        <Text style={[styles.chipText, newCategory === cat && styles.chipTextActive]}>
+                          {cat}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
+                )}
+                <TextInput
+                  style={styles.fieldInput}
+                  value={newCategory}
+                  onChangeText={setNewCategory}
+                  placeholder="Or type a custom category…"
+                  placeholderTextColor={Colors.text3}
+                />
+              </View>
+
+              {/* Stock */}
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>Initial Stock</Text>
+                <TextInput
+                  style={styles.fieldInput}
+                  value={newStock}
+                  onChangeText={setNewStock}
+                  placeholder="0"
+                  placeholderTextColor={Colors.text3}
+                  keyboardType="number-pad"
+                />
+              </View>
+
+              {/* Unit */}
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>Unit</Text>
+                <TextInput
+                  style={styles.fieldInput}
+                  value={newUnit}
+                  onChangeText={setNewUnit}
+                  placeholder="pcs, kg, rolls, boxes…"
+                  placeholderTextColor={Colors.text3}
+                />
+              </View>
+
+              {/* Min Stock */}
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>Min Stock Alert</Text>
+                <TextInput
+                  style={styles.fieldInput}
+                  value={newMinStock}
+                  onChangeText={setNewMinStock}
+                  placeholder="5"
+                  placeholderTextColor={Colors.text3}
+                  keyboardType="number-pad"
+                />
+              </View>
+
+              {/* Location */}
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>Location</Text>
+                <TextInput
+                  style={styles.fieldInput}
+                  value={newLocation}
+                  onChangeText={setNewLocation}
+                  placeholder="Warehouse, Shelf A1, Cold Storage…"
+                  placeholderTextColor={Colors.text3}
+                />
+              </View>
             </ScrollView>
 
             <View style={styles.sheetActions}>
@@ -537,4 +630,22 @@ const styles = StyleSheet.create({
     color: Colors.text,
     fontSize: 15,
   },
+
+  // Category chips
+  chipRow: { marginBottom: 8 },
+  chipContent: { gap: 6, paddingRight: 4 },
+  chip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: Colors.surface2,
+  },
+  chipActive: {
+    borderColor: Colors.accent,
+    backgroundColor: Colors.accent + '22',
+  },
+  chipText: { fontSize: 12, fontWeight: '500', color: Colors.text2 },
+  chipTextActive: { color: Colors.accent, fontWeight: '700' },
 });

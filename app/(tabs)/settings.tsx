@@ -11,7 +11,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { AppIcon } from '@/components/AppIcon';
 import { Colors } from '@/constants';
 import { useAuth } from '@/context/AuthContext';
 import { apiGet, apiPatch, setApiServerUrl, getServerUrl } from '@/lib/api';
@@ -238,7 +238,7 @@ export default function SettingsScreen() {
               style={styles.input}
               value={serverUrl}
               onChangeText={setServerUrl}
-              placeholder="http://192.168.1.x:5000"
+              placeholder="http://192.168.1.x:8080"
               placeholderTextColor={Colors.text3}
               autoCapitalize="none"
               keyboardType="url"
@@ -246,7 +246,7 @@ export default function SettingsScreen() {
             />
             {connectionMsg !== '' && (
               <View style={styles.connectionMsgRow}>
-                <Ionicons
+                <AppIcon
                   name={connectionOk ? 'checkmark-circle' : 'alert-circle'}
                   size={16}
                   color={connectionOk ? Colors.green : Colors.red}
@@ -358,7 +358,7 @@ export default function SettingsScreen() {
 
         {/* Sign Out */}
         <TouchableOpacity style={styles.signOutBtn} onPress={logout} activeOpacity={0.8}>
-          <Ionicons name="log-out-outline" size={18} color={Colors.red} />
+          <AppIcon name="log-out-outline" size={18} color={Colors.red} />
           <Text style={styles.signOutText}>Sign Out</Text>
         </TouchableOpacity>
       </ScrollView>

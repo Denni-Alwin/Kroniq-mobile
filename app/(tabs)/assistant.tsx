@@ -12,11 +12,12 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { AppIcon } from '@/components/AppIcon';
 import { Colors } from '@/constants';
 import { useAuth } from '@/context/AuthContext';
 import { chatStream } from '@/lib/api';
 import ChatBubble, { ChatMessage } from '@/components/ChatBubble';
+import { playPopSound } from '@/lib/sound';
 
 const WELCOME_MESSAGE: ChatMessage = {
   role: 'assistant',
@@ -120,6 +121,7 @@ export default function AssistantScreen() {
         }
         if (chunk.card && typeof chunk.card === 'object') {
           const card = chunk.card as { title?: string; rows?: string[] };
+          playPopSound();
           const note = `\n\n✓ ${card.title ?? 'Done'}${card.rows?.length ? ': ' + card.rows.join(', ') : ''}`;
           setMessages((prev) =>
             prev.map((m) =>
@@ -190,7 +192,7 @@ export default function AssistantScreen() {
         <View style={styles.errorBox}>
           <Text style={styles.errorText}>{error}</Text>
           <TouchableOpacity onPress={() => setError('')}>
-            <Ionicons name="close" size={16} color={Colors.red} />
+            <AppIcon name="close" size={16} color={Colors.red} />
           </TouchableOpacity>
         </View>
       )}
@@ -235,7 +237,7 @@ export default function AssistantScreen() {
             disabled={!inputText.trim() || isStreaming}
             activeOpacity={0.8}
           >
-            <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+            <AppIcon name="arrow-forward" size={18} color="#FFFFFF" />
           </TouchableOpacity>
         </View>
       </View>

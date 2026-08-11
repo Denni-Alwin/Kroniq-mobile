@@ -1,9 +1,13 @@
 import { Tabs } from 'expo-router';
 import { View, Text, TouchableOpacity, StyleSheet, Animated, Easing } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { AppIcon } from '@/components/AppIcon';
 import { useEffect, useRef, useState } from 'react';
 import { Colors } from '@/constants';
 import { Storage } from '@/lib/storage';
+import { apiGet } from '@/lib/api';
+import { requestNotificationPermission, scheduleReminders, type Reminder } from '@/lib/notifications';
+import { playReminderSound } from '@/lib/sound';
+import * as Notifications from 'expo-notifications';
 
 // Ping Flask every 30s; null = first check still pending
 function useServerOnline(): boolean | null {
@@ -93,7 +97,7 @@ function AskTabButton({ onPress, accessibilityState }: {
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.82} style={styles.askWrapper}>
       <View style={styles.askBtn}>
-        <Ionicons name="chatbox-outline" size={28} color={Colors.lime} />
+        <AppIcon name="chatbox-outline" size={28} color={Colors.lime} />
         <StatusDot isOnline={isOnline} />
       </View>
       <Text style={[styles.askLabel, active && styles.askLabelActive]}>Ask</Text>
@@ -101,7 +105,36 @@ function AskTabButton({ onPress, accessibilityState }: {
   );
 }
 
+function useNotificationSetup() {
+  useEffect(() => {
+    let mounted = true;
+
+    async function setup() {
+      const granted = await requestNotificationPermission();
+      if (!granted || !mounted) return;
+      try {
+        const reminders = await apiGet('/api/reminders') as Reminder[];
+        if (mounted) await scheduleReminders(reminders);
+      } catch {
+        // silently ignore — notifications are best-effort
+      }
+    }
+
+    setup();
+
+    // Play reminder sound when a notification fires while app is foregrounded
+    const sub = Notifications.addNotificationReceivedListener(() => {
+      playReminderSound();
+    });
+
+    // Re-schedule every 15 min to pick up new reminders
+    const id = setInterval(setup, 15 * 60 * 1000);
+    return () => { mounted = false; clearInterval(id); sub.remove(); };
+  }, []);
+}
+
 export default function TabsLayout() {
+  useNotificationSetup();
   return (
     <Tabs
       screenOptions={{
@@ -117,7 +150,7 @@ export default function TabsLayout() {
         options={{
           title: 'Today',
           tabBarIcon: ({ focused }) => (
-            <Ionicons name={focused ? 'home' : 'home-outline'} size={22} color={focused ? Colors.lime : Colors.text2} />
+            <AppIcon name={focused ? 'home' : 'home-outline'} size={22} color={focused ? Colors.lime : Colors.text2} />
           ),
         }}
       />
@@ -127,7 +160,7 @@ export default function TabsLayout() {
         options={{
           title: 'Tasks',
           tabBarIcon: ({ focused }) => (
-            <Ionicons name={focused ? 'list' : 'list-outline'} size={22} color={focused ? Colors.lime : Colors.text2} />
+            <AppIcon name={focused ? 'list' : 'list-outline'} size={22} color={focused ? Colors.lime : Colors.text2} />
           ),
         }}
       />
@@ -151,7 +184,7 @@ export default function TabsLayout() {
         options={{
           title: 'Stock',
           tabBarIcon: ({ focused }) => (
-            <Ionicons name={focused ? 'cube' : 'cube-outline'} size={22} color={focused ? Colors.lime : Colors.text2} />
+            <AppIcon name={focused ? 'cube' : 'cube-outline'} size={22} color={focused ? Colors.lime : Colors.text2} />
           ),
         }}
       />
@@ -161,7 +194,7 @@ export default function TabsLayout() {
         options={{
           title: 'Memory',
           tabBarIcon: ({ focused }) => (
-            <Ionicons name={focused ? 'time' : 'time-outline'} size={22} color={focused ? Colors.lime : Colors.text2} />
+            <AppIcon name={focused ? 'time' : 'time-outline'} size={22} color={focused ? Colors.lime : Colors.text2} />
           ),
         }}
       />

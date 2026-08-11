@@ -9,7 +9,7 @@ import {
   ActivityIndicator,
   TextInput,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { AppIcon } from '@/components/AppIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants';
 import { useAuth } from '@/context/AuthContext';
@@ -92,7 +92,7 @@ function TimelineItem({ item, isLast }: TimelineItemProps) {
         <View style={styles.cardMeta}>
           {item.client ? (
             <View style={styles.clientBadge}>
-              <Ionicons name="business-outline" size={10} color={Colors.text3} />
+              <AppIcon name="business-outline" size={10} color={Colors.text3} />
               <Text style={styles.clientText} numberOfLines={1}>{item.client}</Text>
             </View>
           ) : null}
@@ -156,7 +156,7 @@ export default function MemoryScreen() {
 
       {/* Search bar */}
       <View style={styles.searchBar}>
-        <Ionicons name="search-outline" size={17} color={Colors.lime} />
+        <AppIcon name="search-outline" size={17} color={Colors.lime} />
         <TextInput
           style={styles.searchInput}
           value={search}
@@ -167,7 +167,7 @@ export default function MemoryScreen() {
         />
         {search.length > 0 && (
           <TouchableOpacity onPress={() => setSearch('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Ionicons name="close-circle" size={16} color={Colors.text3} />
+            <AppIcon name="close-circle" size={16} color={Colors.text3} />
           </TouchableOpacity>
         )}
       </View>
@@ -198,7 +198,7 @@ export default function MemoryScreen() {
           )}
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Ionicons name="time-outline" size={44} color={Colors.text3} />
+              <AppIcon name="time-outline" size={44} color={Colors.text3} />
               <Text style={styles.emptyTitle}>
                 {search ? 'No results found' : 'No memories yet'}
               </Text>

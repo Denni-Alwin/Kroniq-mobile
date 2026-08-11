@@ -9,7 +9,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { AppIcon } from '@/components/AppIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '@/constants';
 import { useAuth } from '@/context/AuthContext';
@@ -167,10 +167,10 @@ export default function HomeScreen() {
                   onPress={() => router.push('/(tabs)/assistant')}
                   activeOpacity={0.85}
                 >
-                  <Ionicons name="chatbubble-ellipses-outline" size={18} color={Colors.lime} />
+                  <AppIcon name="chatbubble-ellipses-outline" size={18} color={Colors.lime} />
                   <Text style={styles.heroCtaText}>Tell Kroniq what happened today…</Text>
                   <View style={styles.heroCtaArrow}>
-                    <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
+                    <AppIcon name="arrow-forward" size={16} color="#FFFFFF" />
                   </View>
                 </TouchableOpacity>
               </View>
@@ -207,14 +207,14 @@ export default function HomeScreen() {
           renderItem={({ item, index }) => (
             <View style={[styles.actCard, index === activities.length - 1 && { marginBottom: 0 }]}>
               <View style={styles.actIconBox}>
-                <Ionicons name="flash-outline" size={16} color={Colors.lime} />
+                <AppIcon name="flash-outline" size={16} color={Colors.lime} />
               </View>
               <View style={styles.actBody}>
                 <Text style={styles.actTitle} numberOfLines={2}>{item.description ?? 'Activity logged'}</Text>
                 <View style={styles.actMeta}>
                   {item.client ? (
                     <View style={styles.actClientBadge}>
-                      <Ionicons name="business-outline" size={10} color={Colors.text3} />
+                      <AppIcon name="business-outline" size={10} color={Colors.text3} />
                       <Text style={styles.actClient} numberOfLines={1}>{item.client}</Text>
                     </View>
                   ) : null}
@@ -225,7 +225,7 @@ export default function HomeScreen() {
           )}
           ListEmptyComponent={
             <View style={styles.empty}>
-              <Ionicons name="flash-outline" size={40} color={Colors.text3} />
+              <AppIcon name="flash-outline" size={40} color={Colors.text3} />
               <Text style={styles.emptyTitle}>No activities yet</Text>
               <Text style={styles.emptySub}>Tell the assistant about your work to start building your business memory.</Text>
               <TouchableOpacity style={styles.emptyBtn} onPress={() => router.push('/(tabs)/assistant')} activeOpacity={0.8}>
