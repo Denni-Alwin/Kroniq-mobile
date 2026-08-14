@@ -190,15 +190,16 @@ export default function TabsLayout() {
       />
 
       <Tabs.Screen
-        name="memory"
+        name="finance"
         options={{
-          title: 'Memory',
+          title: 'Finance',
           tabBarIcon: ({ focused }) => (
-            <AppIcon name={focused ? 'time' : 'time-outline'} size={22} color={focused ? Colors.lime : Colors.text2} />
+            <AppIcon name="banknotes-outline" size={22} color={focused ? Colors.lime : Colors.text2} />
           ),
         }}
       />
 
+      <Tabs.Screen name="memory" options={{ href: null }} />
       <Tabs.Screen name="settings" options={{ href: null }} />
     </Tabs>
   );
